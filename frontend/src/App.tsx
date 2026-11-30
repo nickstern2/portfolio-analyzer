@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Add } from "@mui/icons-material";
+import { Add, UploadFileOutlined } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import AllocationPlanner from "./components/AllocationPlanner";
 import HoldingDialog from "./components/HoldingDialog";
+import ImportHoldingsDialog from "./components/ImportHoldingsDialog";
 import HoldingsTable from "./components/HoldingsTable";
 import PortfolioOverview from "./components/PortfolioOverview";
 import { useHoldings } from "./hooks/useHoldings";
@@ -26,11 +27,13 @@ function App() {
     storageWarning,
     addHolding,
     updateHolding,
+    bulkImportHoldings,
     deleteHolding,
     reload,
   } = useHoldings();
   const [editingHolding, setEditingHolding] = useState<Holding | null>(null);
   const [holdingDialogOpen, setHoldingDialogOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   const openAddDialog = () => {
     setEditingHolding(null);
@@ -111,14 +114,26 @@ function App() {
                   <Typography component="h2" variant="h5">
                     Portfolio Holdings
                   </Typography>
-                  <Button
-                    onClick={openAddDialog}
-                    variant="contained"
-                    startIcon={<Add />}
-                    sx={{ alignSelf: { xs: "flex-start", sm: "auto" } }}
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={1}
+                    sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
                   >
-                    Add holding
-                  </Button>
+                    <Button
+                      onClick={() => setImportDialogOpen(true)}
+                      variant="outlined"
+                      startIcon={<UploadFileOutlined />}
+                    >
+                      Import CSV
+                    </Button>
+                    <Button
+                      onClick={openAddDialog}
+                      variant="contained"
+                      startIcon={<Add />}
+                    >
+                      Add holding
+                    </Button>
+                  </Stack>
                 </Stack>
                 <HoldingsTable
                   holdings={holdings}
@@ -136,6 +151,14 @@ function App() {
               onEditDuplicate={openEditDialog}
               onClose={closeHoldingDialog}
             />
+            {importDialogOpen && (
+              <ImportHoldingsDialog
+                open={importDialogOpen}
+                existingHoldings={holdings}
+                onImport={bulkImportHoldings}
+                onClose={() => setImportDialogOpen(false)}
+              />
+            )}
           </>
         )}
       </Stack>

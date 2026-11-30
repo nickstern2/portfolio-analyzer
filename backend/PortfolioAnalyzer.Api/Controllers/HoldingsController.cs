@@ -108,6 +108,83 @@ public sealed class HoldingsController(
         return Ok(holdings.Select(ToResponse).ToArray());
     }
 
+    [HttpPost("bulk-import")]
+    public async Task<ActionResult<BulkHoldingImportResponse>> BulkImport(
+        List<HoldingRequest> requests,
+        CancellationToken cancellationToken
+    )
+    {
+        if (requests.Count == 0)
+        {
+            return BadRequest("At least one holding is required.");
+        }
+
+        var requestedTickers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var request in requests)
+        {
+            var ticker = NormalizeTicker(request.Ticker);
+            if (!requestedTickers.Add(ticker))
+            {
+                return BadRequest(
+                    $"Ticker '{ticker}' appears more than once in the import."
+                );
+            }
+        }
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(
+            cancellationToken
+        );
+        var existingHoldings = await dbContext.Holdings.ToListAsync(cancellationToken);
+        var holdingsByTicker = new Dictionary<string, Holding>(
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        foreach (var existingHolding in existingHoldings)
+        {
+            var ticker = NormalizeTicker(existingHolding.Ticker);
+            if (!holdingsByTicker.TryAdd(ticker, existingHolding))
+            {
+                return Conflict(
+                    $"The portfolio already contains duplicate ticker '{ticker}'."
+                );
+            }
+        }
+
+        var importedHoldings = new List<Holding>(requests.Count);
+        var createdCount = 0;
+        var updatedCount = 0;
+
+        foreach (var request in requests)
+        {
+            var ticker = NormalizeTicker(request.Ticker);
+            if (holdingsByTicker.TryGetValue(ticker, out var existingHolding))
+            {
+                existingHolding.Name = request.Name.Trim();
+                existingHolding.Value = request.Value;
+                importedHoldings.Add(existingHolding);
+                updatedCount++;
+                continue;
+            }
+
+            var newHolding = ToEntity(request);
+            dbContext.Holdings.Add(newHolding);
+            holdingsByTicker.Add(ticker, newHolding);
+            importedHoldings.Add(newHolding);
+            createdCount++;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return Ok(
+            new BulkHoldingImportResponse(
+                createdCount,
+                updatedCount,
+                importedHoldings.Select(ToResponse).ToArray()
+            )
+        );
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<HoldingResponse>> Update(
         Guid id,

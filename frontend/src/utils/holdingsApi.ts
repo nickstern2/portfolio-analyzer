@@ -1,4 +1,8 @@
-import type { Holding, HoldingInput } from "../types/holding";
+import type {
+  BulkHoldingImportResult,
+  Holding,
+  HoldingInput,
+} from "../types/holding";
 import type { AllocationTarget } from "../types/allocationTarget";
 import type { FundCatalogEntry } from "../types/fundCatalog";
 
@@ -101,6 +105,16 @@ export async function importHoldings(
     jsonRequest("POST", holdings),
   );
   return (await response.json()) as Holding[];
+}
+
+export async function bulkImportHoldings(
+  holdings: HoldingInput[],
+): Promise<BulkHoldingImportResult> {
+  const response = await request(
+    "/api/holdings/bulk-import",
+    jsonRequest("POST", holdings),
+  );
+  return (await response.json()) as BulkHoldingImportResult;
 }
 
 export async function updateHolding(

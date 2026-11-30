@@ -9,3 +9,9 @@ export interface Holding {
 }
 
 export type HoldingInput = Pick<Holding, "ticker" | "name" | "value">;
+
+export interface BulkHoldingImportResult {
+  createdCount: number;
+  updatedCount: number;
+  holdings: Holding[];
+}
