@@ -43,13 +43,7 @@ public sealed class HoldingsController(PortfolioDbContext dbContext) : Controlle
         CancellationToken cancellationToken
     )
     {
-        var holding = new Holding
-        {
-            Id = Guid.NewGuid(),
-            Ticker = request.Ticker.Trim().ToUpperInvariant(),
-            Name = request.Name.Trim(),
-            Value = request.Value,
-        };
+        var holding = ToEntity(request);
 
         dbContext.Holdings.Add(holding);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -59,6 +53,34 @@ public sealed class HoldingsController(PortfolioDbContext dbContext) : Controlle
             new { id = holding.Id },
             ToResponse(holding)
         );
+    }
+
+    [HttpPost("import")]
+    public async Task<ActionResult<IReadOnlyList<HoldingResponse>>> Import(
+        List<HoldingRequest> requests,
+        CancellationToken cancellationToken
+    )
+    {
+        if (requests.Count == 0)
+        {
+            return BadRequest("At least one holding is required.");
+        }
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(
+            cancellationToken
+        );
+
+        if (await dbContext.Holdings.AnyAsync(cancellationToken))
+        {
+            return Conflict("Holdings can only be imported into an empty portfolio.");
+        }
+
+        var holdings = requests.Select(ToEntity).ToList();
+        dbContext.Holdings.AddRange(holdings);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return Ok(holdings.Select(ToResponse).ToArray());
     }
 
     [HttpPut("{id:guid}")]
@@ -111,4 +133,13 @@ public sealed class HoldingsController(PortfolioDbContext dbContext) : Controlle
 
     private static HoldingResponse ToResponse(Holding holding) =>
         new(holding.Id, holding.Ticker, holding.Name, holding.Value);
+
+    private static Holding ToEntity(HoldingRequest request) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            Ticker = request.Ticker.Trim().ToUpperInvariant(),
+            Name = request.Name.Trim(),
+            Value = request.Value,
+        };
 }
