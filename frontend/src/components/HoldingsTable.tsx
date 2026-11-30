@@ -20,7 +20,7 @@ import { formatCurrency } from "../utils/formatCurrency";
 interface HoldingsTableProps {
   holdings: Holding[];
   onEdit: (holding: Holding) => void;
-  onDelete: (holdingId: string) => void;
+  onDelete: (holdingId: string) => Promise<void>;
 }
 
 type HoldingRow = Holding & { weight: number };
@@ -31,6 +31,8 @@ const HoldingsTable = ({
   onDelete,
 }: HoldingsTableProps) => {
   const [holdingToDelete, setHoldingToDelete] = useState<Holding | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const totalValue = holdings.reduce(
     (total, holding) => total + holding.value,
     0,
@@ -107,7 +109,10 @@ const HoldingsTable = ({
                 size="small"
                 color="error"
                 aria-label={`Delete ${row.ticker}`}
-                onClick={() => setHoldingToDelete(row)}
+                onClick={() => {
+                  setDeleteError(null);
+                  setHoldingToDelete(row);
+                }}
               >
                 <DeleteOutlined fontSize="small" />
               </IconButton>
@@ -119,10 +124,29 @@ const HoldingsTable = ({
     [onEdit],
   );
 
-  const confirmDelete = () => {
-    if (holdingToDelete) {
-      onDelete(holdingToDelete.id);
+  const confirmDelete = async () => {
+    if (!holdingToDelete) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await onDelete(holdingToDelete.id);
       setHoldingToDelete(null);
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error ? error.message : "Unable to delete holding.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const closeDeleteDialog = () => {
+    if (!isDeleting) {
+      setHoldingToDelete(null);
+      setDeleteError(null);
     }
   };
 
@@ -175,7 +199,7 @@ const HoldingsTable = ({
 
       <Dialog
         open={holdingToDelete !== null}
-        onClose={() => setHoldingToDelete(null)}
+        onClose={closeDeleteDialog}
         aria-labelledby="delete-holding-title"
         aria-describedby="delete-holding-description"
       >
@@ -187,12 +211,26 @@ const HoldingsTable = ({
             This will remove {holdingToDelete?.name} from your portfolio. This
             action cannot be undone.
           </DialogContentText>
+          {deleteError && (
+            <DialogContentText color="error" sx={{ mt: 2 }} role="alert">
+              {deleteError}
+            </DialogContentText>
+          )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setHoldingToDelete(null)} color="inherit">
+          <Button
+            onClick={closeDeleteDialog}
+            color="inherit"
+            disabled={isDeleting}
+          >
             Cancel
           </Button>
-          <Button onClick={confirmDelete} color="error" variant="contained">
+          <Button
+            onClick={confirmDelete}
+            color="error"
+            variant="contained"
+            disabled={isDeleting}
+          >
             Delete holding
           </Button>
         </DialogActions>

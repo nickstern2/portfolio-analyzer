@@ -3,6 +3,7 @@ import { Add } from "@mui/icons-material";
 import {
   Alert,
   Button,
+  CircularProgress,
   Container,
   Paper,
   Stack,
@@ -17,10 +18,15 @@ import type { Holding } from "./types/holding";
 function App() {
   const {
     holdings,
-    storageError,
+    isLoading,
+    hasLoaded,
+    loadError,
+    mutationError,
+    storageWarning,
     addHolding,
     updateHolding,
     deleteHolding,
+    reload,
   } = useHoldings();
   const [editingHolding, setEditingHolding] = useState<Holding | null>(null);
   const [holdingDialogOpen, setHoldingDialogOpen] = useState(false);
@@ -40,8 +46,8 @@ function App() {
     setEditingHolding(null);
   };
 
-  const handleDelete = (holdingId: string) => {
-    deleteHolding(holdingId);
+  const handleDelete = async (holdingId: string) => {
+    await deleteHolding(holdingId);
     setEditingHolding((current) =>
       current?.id === holdingId ? null : current,
     );
@@ -57,52 +63,77 @@ function App() {
         >
           Portfolio Analyzer
         </Typography>
-        {storageError && (
-          <Alert severity="warning" role="alert">
-            {storageError}
+        {mutationError && (
+          <Alert severity="error" role="alert">
+            {mutationError}
           </Alert>
         )}
-        <PortfolioOverview holdings={holdings} />
-        <Paper
-          component="section"
-          variant="outlined"
-          sx={{ p: { xs: 2, sm: 3 } }}
-        >
-          <Stack spacing={2}>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={2}
-              sx={{
-                alignItems: { xs: "stretch", sm: "center" },
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography component="h2" variant="h5">
-                Portfolio Holdings
-              </Typography>
-              <Button
-                onClick={openAddDialog}
-                variant="contained"
-                startIcon={<Add />}
-                sx={{ alignSelf: { xs: "flex-start", sm: "auto" } }}
-              >
-                Add holding
-              </Button>
-            </Stack>
-            <HoldingsTable
-              holdings={holdings}
-              onEdit={openEditDialog}
-              onDelete={handleDelete}
-            />
+        {storageWarning && (
+          <Alert severity="warning" role="alert">
+            {storageWarning}
+          </Alert>
+        )}
+        {isLoading && !hasLoaded ? (
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <CircularProgress size={24} />
+            <Typography>Loading holdings from the API…</Typography>
           </Stack>
-        </Paper>
-        <HoldingDialog
-          open={holdingDialogOpen}
-          holding={editingHolding}
-          onAdd={addHolding}
-          onUpdate={updateHolding}
-          onClose={closeHoldingDialog}
-        />
+        ) : !hasLoaded ? (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={() => void reload()}>
+                Retry
+              </Button>
+            }
+          >
+            {loadError ?? "Holdings could not be loaded."}
+          </Alert>
+        ) : (
+          <>
+            <PortfolioOverview holdings={holdings} />
+            <Paper
+              component="section"
+              variant="outlined"
+              sx={{ p: { xs: 2, sm: 3 } }}
+            >
+              <Stack spacing={2}>
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={2}
+                  sx={{
+                    alignItems: { xs: "stretch", sm: "center" },
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Typography component="h2" variant="h5">
+                    Portfolio Holdings
+                  </Typography>
+                  <Button
+                    onClick={openAddDialog}
+                    variant="contained"
+                    startIcon={<Add />}
+                    sx={{ alignSelf: { xs: "flex-start", sm: "auto" } }}
+                  >
+                    Add holding
+                  </Button>
+                </Stack>
+                <HoldingsTable
+                  holdings={holdings}
+                  onEdit={openEditDialog}
+                  onDelete={handleDelete}
+                />
+              </Stack>
+            </Paper>
+            <HoldingDialog
+              open={holdingDialogOpen}
+              holding={editingHolding}
+              onAdd={addHolding}
+              onUpdate={updateHolding}
+              onClose={closeHoldingDialog}
+            />
+          </>
+        )}
       </Stack>
     </Container>
   );

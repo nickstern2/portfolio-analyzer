@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -16,8 +16,8 @@ import type { Holding, HoldingInput } from "../types/holding";
 
 interface HoldingFormProps {
   holding: Holding | null;
-  onAdd: (holding: HoldingInput) => void;
-  onUpdate: (holding: Holding) => void;
+  onAdd: (holding: HoldingInput) => Promise<void>;
+  onUpdate: (holding: Holding) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -39,7 +39,7 @@ const HoldingForm = ({
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<HoldingFormValues>({
     defaultValues: holding
       ? {
@@ -49,6 +49,7 @@ const HoldingForm = ({
         }
       : emptyValues,
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     reset(
@@ -62,18 +63,27 @@ const HoldingForm = ({
     );
   }, [holding, reset]);
 
-  const onSubmit: SubmitHandler<HoldingFormValues> = (values) => {
+  const onSubmit: SubmitHandler<HoldingFormValues> = async (values) => {
     const updatedHolding = {
       ticker: values.ticker.trim().toUpperCase(),
       name: values.name.trim(),
       value: Number(values.value),
     };
 
-    if (holding) {
-      onUpdate({ id: holding.id, ...updatedHolding });
-    } else {
-      onAdd(updatedHolding);
-      reset(emptyValues);
+    setSubmitError(null);
+    try {
+      if (holding) {
+        await onUpdate({ id: holding.id, ...updatedHolding });
+      } else {
+        await onAdd(updatedHolding);
+        reset(emptyValues);
+      }
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save this holding.",
+      );
     }
   };
 
@@ -165,17 +175,19 @@ const HoldingForm = ({
             Please fix the highlighted fields before saving.
           </Alert>
         )}
+        {submitError && <Alert severity="error">{submitError}</Alert>}
         <Stack
           direction="row"
           spacing={1}
           sx={{ justifyContent: "flex-end" }}
         >
-          <Button onClick={onCancel} color="inherit">
+          <Button onClick={onCancel} color="inherit" disabled={isSubmitting}>
             Cancel
           </Button>
           <Button
             type="submit"
             variant="contained"
+            disabled={isSubmitting}
             startIcon={holding ? <SaveOutlined /> : <Add />}
           >
             {holding ? "Save changes" : "Add holding"}
