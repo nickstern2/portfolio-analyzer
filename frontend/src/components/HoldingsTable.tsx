@@ -169,20 +169,21 @@ const HoldingsTable = ({ holdings, onEdit, onDelete }: HoldingsTableProps) => {
     <>
       <Paper variant='outlined' sx={{ overflow: "hidden" }}>
         <DataGrid
-          autoHeight
           rows={rows}
           columns={columns}
           density='comfortable'
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
+          hideFooter
+          pageSizeOptions={[{ value: -1, label: "All" }]}
           initialState={{
-            pagination: { paginationModel: { page: 0, pageSize: 10 } },
+            pagination: { paginationModel: { page: 0, pageSize: -1 } },
           }}
           localeText={{
             noRowsLabel: "No holdings yet. Add one using the form above.",
           }}
           sx={{
             border: 0,
+            height: { xs: 360, sm: 480 },
             "& .MuiDataGrid-columnHeaders": {
               bgcolor: "action.hover",
             },
