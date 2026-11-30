@@ -8,7 +8,10 @@ namespace PortfolioAnalyzer.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class HoldingsController(PortfolioDbContext dbContext) : ControllerBase
+public sealed class HoldingsController(
+    PortfolioDbContext dbContext,
+    FundCatalogService fundCatalog
+) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<HoldingResponse>>> GetAll(
@@ -18,10 +21,9 @@ public sealed class HoldingsController(PortfolioDbContext dbContext) : Controlle
         var holdings = await dbContext.Holdings
             .AsNoTracking()
             .OrderBy(holding => holding.Ticker)
-            .Select(holding => ToResponse(holding))
             .ToListAsync(cancellationToken);
 
-        return Ok(holdings);
+        return Ok(holdings.Select(ToResponse).ToArray());
     }
 
     [HttpGet("{id:guid}")]
@@ -131,8 +133,14 @@ public sealed class HoldingsController(PortfolioDbContext dbContext) : Controlle
         return NoContent();
     }
 
-    private static HoldingResponse ToResponse(Holding holding) =>
-        new(holding.Id, holding.Ticker, holding.Name, holding.Value);
+    private HoldingResponse ToResponse(Holding holding) =>
+        new(
+            holding.Id,
+            holding.Ticker,
+            holding.Name,
+            holding.Value,
+            fundCatalog.FindByTicker(holding.Ticker)
+        );
 
     private static Holding ToEntity(HoldingRequest request) =>
         new()

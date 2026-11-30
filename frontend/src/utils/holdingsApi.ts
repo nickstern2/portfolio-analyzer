@@ -1,4 +1,5 @@
 import type { Holding, HoldingInput } from "../types/holding";
+import type { FundCatalogEntry } from "../types/fundCatalog";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5258";
@@ -59,6 +60,11 @@ function jsonRequest(method: "POST" | "PUT", body: unknown): RequestInit {
 export async function getHoldings(): Promise<Holding[]> {
   const response = await request("/api/holdings");
   return (await response.json()) as Holding[];
+}
+
+export async function getFundCatalog(): Promise<FundCatalogEntry[]> {
+  const response = await request("/api/fund-catalog");
+  return (await response.json()) as FundCatalogEntry[];
 }
 
 export async function createHolding(
