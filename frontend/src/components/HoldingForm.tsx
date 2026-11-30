@@ -17,6 +17,7 @@ import {
   useWatch,
   type SubmitHandler,
 } from "react-hook-form";
+import { NumericFormat } from "react-number-format";
 import type { Holding, HoldingInput } from "../types/holding";
 import type { FundCatalogEntry } from "../types/fundCatalog";
 import { getFundCatalog } from "../utils/holdingsApi";
@@ -272,13 +273,20 @@ const HoldingForm = ({
                 );
               },
             }}
-            render={({ field: { ref, ...field } }) => (
-              <TextField
+            render={({ field: { ref, value, onChange, ...field } }) => (
+              <NumericFormat
                 {...field}
-                inputRef={ref}
+                value={value}
+                getInputRef={ref}
+                onValueChange={({ value: numericValue }) =>
+                  onChange(numericValue)
+                }
+                customInput={TextField}
+                thousandSeparator
+                valueIsNumericString
                 label="Value"
-                type="number"
-                slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+                type="text"
+                slotProps={{ htmlInput: { inputMode: "decimal" } }}
                 error={Boolean(errors.value)}
                 helperText={errors.value?.message}
                 fullWidth
