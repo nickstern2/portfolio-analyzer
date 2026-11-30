@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import {
+  Autocomplete,
   Alert,
   Box,
   Button,
+  Chip,
+  Link,
   Stack,
   TextField,
+  Typography,
 } from "@mui/material";
 import { Add, SaveOutlined } from "@mui/icons-material";
 import {
   Controller,
   useForm,
+  useWatch,
   type SubmitHandler,
 } from "react-hook-form";
 import type { Holding, HoldingInput } from "../types/holding";
+import type { FundCatalogEntry } from "../types/fundCatalog";
+import { getFundCatalog } from "../utils/holdingsApi";
 
 interface HoldingFormProps {
   holding: Holding | null;
@@ -39,6 +46,7 @@ const HoldingForm = ({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<HoldingFormValues>({
     defaultValues: holding
@@ -50,17 +58,49 @@ const HoldingForm = ({
       : emptyValues,
   });
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fundCatalog, setFundCatalog] = useState<FundCatalogEntry[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const tickerValue = useWatch({ control, name: "ticker" });
+  const selectedFund =
+    fundCatalog.find(
+      (entry) =>
+        entry.ticker === (tickerValue ?? "").trim().toUpperCase(),
+    ) ?? null;
 
   useEffect(() => {
-    reset(
-      holding
-        ? {
-            ticker: holding.ticker,
-            name: holding.name,
-            value: String(holding.value),
-          }
-        : emptyValues,
-    );
+    let isMounted = true;
+
+    getFundCatalog()
+      .then((entries) => {
+        if (isMounted) {
+          setFundCatalog(entries);
+        }
+      })
+      .catch((error: unknown) => {
+        if (isMounted) {
+          setCatalogError(
+            error instanceof Error
+              ? error.message
+              : "The sample fund catalog could not be loaded.",
+          );
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const values = holding
+      ? {
+          ticker: holding.ticker,
+          name: holding.name,
+          value: String(holding.value),
+        }
+      : emptyValues;
+
+    reset(values);
   }, [holding, reset]);
 
   const onSubmit: SubmitHandler<HoldingFormValues> = async (values) => {
@@ -110,15 +150,75 @@ const HoldingForm = ({
               validate: (value) =>
                 value.trim().length > 0 || "Ticker is required.",
             }}
-            render={({ field: { ref, ...field } }) => (
-              <TextField
-                {...field}
-                inputRef={ref}
-                label="Ticker"
-                autoComplete="off"
-                error={Boolean(errors.ticker)}
-                helperText={errors.ticker?.message}
-                fullWidth
+            render={({ field }) => (
+              <Autocomplete<FundCatalogEntry, false, false, true>
+                freeSolo
+                options={fundCatalog}
+                value={field.value || null}
+                getOptionLabel={(option) =>
+                  typeof option === "string" ? option : option.ticker
+                }
+                isOptionEqualToValue={(option, value) =>
+                  typeof value !== "string" && option.ticker === value.ticker
+                }
+                filterOptions={(options, { inputValue }) => {
+                  const query = inputValue.trim().toLowerCase();
+                  return options.filter((option) =>
+                    [
+                      option.ticker,
+                      option.name,
+                      option.issuer,
+                      option.assetClass,
+                      option.region,
+                      option.focus,
+                    ]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(query),
+                  );
+                }}
+                onChange={(_, value) => {
+                  if (typeof value === "string") {
+                    field.onChange(value);
+                  } else {
+                    field.onChange(value?.ticker ?? "");
+                    if (value) {
+                      setValue("name", value.name, { shouldValidate: true });
+                    }
+                  }
+                }}
+                onInputChange={(_, value, reason) => {
+                  if (reason === "input") {
+                    field.onChange(value);
+                  }
+                }}
+                noOptionsText="No catalog match; you can still enter this ticker."
+                renderOption={(props, option) => (
+                  <li {...props}>
+                    <Stack spacing={0.25}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {option.ticker} · {option.name}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {option.assetClass} · {option.region} · {option.focus}
+                      </Typography>
+                    </Stack>
+                  </li>
+                )}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    inputRef={field.ref}
+                    onBlur={field.onBlur}
+                    label="Ticker"
+                    error={Boolean(errors.ticker)}
+                    helperText={
+                      errors.ticker?.message ??
+                      "Choose a catalog match or enter any ticker."
+                    }
+                    fullWidth
+                  />
+                )}
               />
             )}
           />
@@ -170,6 +270,50 @@ const HoldingForm = ({
             )}
           />
         </Box>
+        {catalogError && (
+          <Alert severity="warning">
+            {catalogError} You can still enter the ticker and name manually.
+          </Alert>
+        )}
+        {selectedFund && (
+          <Alert severity="info" icon={false}>
+            <Stack spacing={0.75}>
+              <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ flexWrap: "wrap" }}
+              >
+                <Chip
+                  size="small"
+                  label={selectedFund.assetClass}
+                  color="primary"
+                  variant="outlined"
+                />
+                <Chip
+                  size="small"
+                  label={selectedFund.region}
+                  variant="outlined"
+                />
+                <Chip
+                  size="small"
+                  label={selectedFund.focus}
+                  variant="outlined"
+                />
+              </Stack>
+              <Typography variant="caption" color="text.secondary">
+                Sample catalog entry · checked {selectedFund.lastVerified} ·{" "}
+                <Link
+                  href={selectedFund.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {selectedFund.issuer} source
+                </Link>
+              </Typography>
+            </Stack>
+          </Alert>
+        )}
         {Object.keys(errors).length > 0 && (
           <Alert severity="error">
             Please fix the highlighted fields before saving.

@@ -60,6 +60,28 @@ const HoldingsTable = ({
         flex: 1.5,
       },
       {
+        field: "fundInfo",
+        headerName: "Catalog details",
+        minWidth: 230,
+        flex: 1.4,
+        sortable: false,
+        renderCell: ({ row }) =>
+          row.fundInfo ? (
+            <Stack spacing={0.25} sx={{ justifyContent: "center" }}>
+              <Typography variant="body2">
+                {row.fundInfo.assetClass} · {row.fundInfo.region}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {row.fundInfo.focus}
+              </Typography>
+            </Stack>
+          ) : (
+            <Typography variant="caption" color="text.secondary">
+              Not in sample catalog
+            </Typography>
+          ),
+      },
+      {
         field: "value",
         headerName: "Value",
         type: "number",
