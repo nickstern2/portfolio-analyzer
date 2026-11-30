@@ -1,4 +1,5 @@
 import type { Holding, HoldingInput } from "../types/holding";
+import type { AllocationTarget } from "../types/allocationTarget";
 import type { FundCatalogEntry } from "../types/fundCatalog";
 
 const API_BASE_URL =
@@ -65,6 +66,21 @@ export async function getHoldings(): Promise<Holding[]> {
 export async function getFundCatalog(): Promise<FundCatalogEntry[]> {
   const response = await request("/api/fund-catalog");
   return (await response.json()) as FundCatalogEntry[];
+}
+
+export async function getAllocationTargets(): Promise<AllocationTarget[]> {
+  const response = await request("/api/allocation-targets");
+  return (await response.json()) as AllocationTarget[];
+}
+
+export async function saveAllocationTargets(
+  targets: AllocationTarget[],
+): Promise<AllocationTarget[]> {
+  const response = await request(
+    "/api/allocation-targets",
+    jsonRequest("PUT", targets),
+  );
+  return (await response.json()) as AllocationTarget[];
 }
 
 export async function createHolding(

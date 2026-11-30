@@ -9,6 +9,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import AllocationPlanner from "./components/AllocationPlanner";
 import HoldingDialog from "./components/HoldingDialog";
 import HoldingsTable from "./components/HoldingsTable";
 import PortfolioOverview from "./components/PortfolioOverview";
@@ -92,6 +93,7 @@ function App() {
         ) : (
           <>
             <PortfolioOverview holdings={holdings} />
+            <AllocationPlanner holdings={holdings} />
             <Paper
               component="section"
               variant="outlined"

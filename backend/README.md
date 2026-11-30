@@ -22,6 +22,11 @@ The holdings endpoints are:
 - `PUT /api/holdings/{id}`
 - `DELETE /api/holdings/{id}`
 
+Allocation targets are stored separately and can be retrieved or replaced with
+`GET /api/allocation-targets` and `PUT /api/allocation-targets`. The replacement
+request must contain asset-class percentages totaling 100%; sending an empty
+array clears the saved targets.
+
 The bundled sample fund catalog is available at `GET /api/fund-catalog`. It
 contains a few manually curated ETF records with their source URLs and
 verification dates; it does not fetch or update fund data at runtime.
