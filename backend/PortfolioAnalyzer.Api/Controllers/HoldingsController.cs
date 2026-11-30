@@ -45,6 +45,17 @@ public sealed class HoldingsController(
         CancellationToken cancellationToken
     )
     {
+        var ticker = NormalizeTicker(request.Ticker);
+        if (
+            await dbContext.Holdings.AnyAsync(
+                holding => holding.Ticker.Trim().ToUpper() == ticker,
+                cancellationToken
+            )
+        )
+        {
+            return Conflict(DuplicateTickerMessage(ticker));
+        }
+
         var holding = ToEntity(request);
 
         dbContext.Holdings.Add(holding);
@@ -66,6 +77,18 @@ public sealed class HoldingsController(
         if (requests.Count == 0)
         {
             return BadRequest("At least one holding is required.");
+        }
+
+        var tickers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var request in requests)
+        {
+            var ticker = NormalizeTicker(request.Ticker);
+            if (!tickers.Add(ticker))
+            {
+                return Conflict(
+                    $"Ticker '{ticker}' appears more than once in the import."
+                );
+            }
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(
@@ -102,7 +125,20 @@ public sealed class HoldingsController(
             return NotFound();
         }
 
-        holding.Ticker = request.Ticker.Trim().ToUpperInvariant();
+        var ticker = NormalizeTicker(request.Ticker);
+        if (
+            await dbContext.Holdings.AnyAsync(
+                existingHolding =>
+                    existingHolding.Id != id
+                    && existingHolding.Ticker.Trim().ToUpper() == ticker,
+                cancellationToken
+            )
+        )
+        {
+            return Conflict(DuplicateTickerMessage(ticker));
+        }
+
+        holding.Ticker = ticker;
         holding.Name = request.Name.Trim();
         holding.Value = request.Value;
 
@@ -142,11 +178,17 @@ public sealed class HoldingsController(
             fundCatalog.FindByTicker(holding.Ticker)
         );
 
+    private static string NormalizeTicker(string ticker) =>
+        ticker.Trim().ToUpperInvariant();
+
+    private static string DuplicateTickerMessage(string ticker) =>
+        $"A holding with ticker '{ticker}' already exists. Edit the existing holding instead.";
+
     private static Holding ToEntity(HoldingRequest request) =>
         new()
         {
             Id = Guid.NewGuid(),
-            Ticker = request.Ticker.Trim().ToUpperInvariant(),
+            Ticker = NormalizeTicker(request.Ticker),
             Name = request.Name.Trim(),
             Value = request.Value,
         };

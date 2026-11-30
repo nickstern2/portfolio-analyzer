@@ -23,8 +23,10 @@ import { getFundCatalog } from "../utils/holdingsApi";
 
 interface HoldingFormProps {
   holding: Holding | null;
+  existingHoldings: Holding[];
   onAdd: (holding: HoldingInput) => Promise<void>;
   onUpdate: (holding: Holding) => Promise<void>;
+  onEditDuplicate: (holding: Holding) => void;
   onCancel: () => void;
 }
 
@@ -38,8 +40,10 @@ const emptyValues: HoldingFormValues = { ticker: "", name: "", value: "" };
 
 const HoldingForm = ({
   holding,
+  existingHoldings,
   onAdd,
   onUpdate,
+  onEditDuplicate,
   onCancel,
 }: HoldingFormProps) => {
   const {
@@ -61,10 +65,18 @@ const HoldingForm = ({
   const [fundCatalog, setFundCatalog] = useState<FundCatalogEntry[]>([]);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const tickerValue = useWatch({ control, name: "ticker" });
+  const normalizedTicker = (tickerValue ?? "").trim().toUpperCase();
+  const duplicateHolding =
+    normalizedTicker.length > 0
+      ? existingHoldings.find(
+          (existingHolding) =>
+            existingHolding.id !== holding?.id &&
+            existingHolding.ticker.trim().toUpperCase() === normalizedTicker,
+        ) ?? null
+      : null;
   const selectedFund =
     fundCatalog.find(
-      (entry) =>
-        entry.ticker === (tickerValue ?? "").trim().toUpperCase(),
+      (entry) => entry.ticker === normalizedTicker,
     ) ?? null;
 
   useEffect(() => {
@@ -104,8 +116,12 @@ const HoldingForm = ({
   }, [holding, reset]);
 
   const onSubmit: SubmitHandler<HoldingFormValues> = async (values) => {
+    if (duplicateHolding) {
+      return;
+    }
+
     const updatedHolding = {
-      ticker: values.ticker.trim().toUpperCase(),
+      ticker: normalizedTicker,
       name: values.name.trim(),
       value: Number(values.value),
     };
@@ -275,6 +291,23 @@ const HoldingForm = ({
             {catalogError} You can still enter the ticker and name manually.
           </Alert>
         )}
+        {duplicateHolding && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() => onEditDuplicate(duplicateHolding)}
+              >
+                Edit {duplicateHolding.ticker}
+              </Button>
+            }
+          >
+            {duplicateHolding.ticker} is already in your portfolio. Edit the
+            existing holding instead.
+          </Alert>
+        )}
         {selectedFund && (
           <Alert severity="info" icon={false}>
             <Stack spacing={0.75}>
@@ -331,7 +364,7 @@ const HoldingForm = ({
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting}
+            disabled={isSubmitting || duplicateHolding !== null}
             startIcon={holding ? <SaveOutlined /> : <Add />}
           >
             {holding ? "Save changes" : "Add holding"}
