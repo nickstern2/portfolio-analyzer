@@ -17,6 +17,21 @@ namespace PortfolioAnalyzer.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("PortfolioAnalyzer.Api.Models.AllocationTarget", b =>
+                {
+                    b.Property<string>("AssetClass")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TargetPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AssetClass");
+
+                    b.ToTable("AllocationTargets");
+                });
+
             modelBuilder.Entity("PortfolioAnalyzer.Api.Models.Holding", b =>
                 {
                     b.Property<Guid>("Id")
