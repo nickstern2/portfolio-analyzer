@@ -2,13 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadHoldingsFromStorage } from "../utils/holdingsStorage";
 import {
   createHolding as createHoldingRequest,
+  bulkImportHoldings as bulkImportHoldingsRequest,
   deleteHolding as deleteHoldingRequest,
   getHoldings,
   HoldingsApiError,
   importHoldings,
   updateHolding as updateHoldingRequest,
 } from "../utils/holdingsApi";
-import type { Holding, HoldingInput } from "../types/holding";
+import type {
+  BulkHoldingImportResult,
+  Holding,
+  HoldingInput,
+} from "../types/holding";
 
 const API_MIGRATION_KEY = "portfolio-analyzer-api-migration-v1";
 
@@ -184,6 +189,38 @@ export function useHoldings() {
     }
   };
 
+  const bulkImport = async (
+    imports: HoldingInput[],
+  ): Promise<BulkHoldingImportResult> => {
+    setPortfolio((current) => ({ ...current, mutationError: null }));
+
+    try {
+      const result = await bulkImportHoldingsRequest(imports);
+      setPortfolio((current) => {
+        const holdings = [...current.holdings];
+        for (const importedHolding of result.holdings) {
+          const existingIndex = holdings.findIndex(
+            (holding) => holding.id === importedHolding.id,
+          );
+          if (existingIndex >= 0) {
+            holdings[existingIndex] = importedHolding;
+          } else {
+            holdings.push(importedHolding);
+          }
+        }
+
+        return { ...current, holdings };
+      });
+      return result;
+    } catch (error) {
+      setPortfolio((current) => ({
+        ...current,
+        mutationError: getErrorMessage(error),
+      }));
+      throw error;
+    }
+  };
+
   const removeHolding = async (holdingId: string) => {
     setPortfolio((current) => ({ ...current, mutationError: null }));
 
@@ -216,6 +253,7 @@ export function useHoldings() {
     storageWarning: portfolio.storageWarning,
     addHolding,
     updateHolding,
+    bulkImportHoldings: bulkImport,
     deleteHolding: removeHolding,
     reload,
   };

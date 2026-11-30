@@ -19,6 +19,8 @@ The holdings endpoints are:
 - `GET /api/holdings/{id}`
 - `POST /api/holdings`
 - `POST /api/holdings/import` (one-time import into an empty database)
+- `POST /api/holdings/bulk-import` (add or update holdings by ticker; duplicate
+  tickers in one request are rejected)
 - `PUT /api/holdings/{id}`
 - `DELETE /api/holdings/{id}`
 
