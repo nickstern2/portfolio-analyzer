@@ -5,8 +5,8 @@ import HoldingForm from "./HoldingForm";
 interface HoldingDialogProps {
   open: boolean;
   holding: Holding | null;
-  onAdd: (holding: HoldingInput) => void;
-  onUpdate: (holding: Holding) => void;
+  onAdd: (holding: HoldingInput) => Promise<void>;
+  onUpdate: (holding: Holding) => Promise<void>;
   onClose: () => void;
 }
 
@@ -30,12 +30,12 @@ const HoldingDialog = ({
     <DialogContent sx={{ p: 0 }}>
       <HoldingForm
         holding={holding}
-        onAdd={(newHolding) => {
-          onAdd(newHolding);
+        onAdd={async (newHolding) => {
+          await onAdd(newHolding);
           onClose();
         }}
-        onUpdate={(updatedHolding) => {
-          onUpdate(updatedHolding);
+        onUpdate={async (updatedHolding) => {
+          await onUpdate(updatedHolding);
           onClose();
         }}
         onCancel={onClose}
