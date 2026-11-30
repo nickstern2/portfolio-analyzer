@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<FundCatalogService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(

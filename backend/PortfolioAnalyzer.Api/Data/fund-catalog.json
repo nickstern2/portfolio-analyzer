@@ -1,0 +1,342 @@
+[
+  {
+    "ticker": "AGG",
+    "name": "iShares Core U.S. Aggregate Bond ETF",
+    "issuer": "iShares",
+    "assetClass": "Fixed income",
+    "region": "United States",
+    "focus": "Broad U.S. investment-grade bond market",
+    "sourceUrl": "https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "AVDV",
+    "name": "Avantis International Small Cap Value ETF",
+    "issuer": "Avantis",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "International small-cap value stocks",
+    "sourceUrl": "https://www.avantisinvestors.com/avantis-investments/avantis-international-small-cap-value-etf/",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "AVUV",
+    "name": "Avantis U.S. Small Cap Value ETF",
+    "issuer": "Avantis",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. small-cap value stocks",
+    "sourceUrl": "https://www.avantisinvestors.com/avantis-investments/avantis-us-small-cap-value-etf/",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "BND",
+    "name": "Vanguard Total Bond Market ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Fixed income",
+    "region": "United States",
+    "focus": "Broad U.S. investment-grade bond market",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/bnd",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "BNDX",
+    "name": "Vanguard Total International Bond ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Fixed income",
+    "region": "International",
+    "focus": "Investment-grade bonds outside the United States",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/bndx",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "EFA",
+    "name": "iShares MSCI EAFE ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "Developed international",
+    "focus": "Stocks in Europe, Australasia, and the Far East",
+    "sourceUrl": "https://www.ishares.com/us/products/239623/ishares-msci-eafe-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "EWJ",
+    "name": "iShares MSCI Japan ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "Japan",
+    "focus": "Japanese equities",
+    "sourceUrl": "https://www.ishares.com/us/products/239665/ishares-msci-japan-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "IEFA",
+    "name": "iShares Core MSCI EAFE ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "Developed international",
+    "focus": "Developed markets outside the U.S. and Canada",
+    "sourceUrl": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "IEMG",
+    "name": "iShares Core MSCI Emerging Markets ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "Emerging markets",
+    "focus": "Large-, mid-, and small-cap emerging-market stocks",
+    "sourceUrl": "https://www.ishares.com/us/products/244050/ishares-core-msci-emerging-markets-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "INDA",
+    "name": "iShares MSCI India ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "India",
+    "focus": "Indian equities",
+    "sourceUrl": "https://www.ishares.com/us/products/239659/ishares-msci-india-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "IWM",
+    "name": "iShares Russell 2000 ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. small-cap stocks",
+    "sourceUrl": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "IWR",
+    "name": "iShares Russell Mid-Cap ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. mid-cap stocks",
+    "sourceUrl": "https://www.ishares.com/us/products/239718/ishares-russell-midcap-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "IXUS",
+    "name": "iShares Core MSCI Total International Stock ETF",
+    "issuer": "iShares",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "Broad developed- and emerging-market stocks outside the U.S.",
+    "sourceUrl": "https://www.ishares.com/us/products/244048/ishares-core-msci-total-international-stock-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "MDYG",
+    "name": "SPDR S&P 400 Mid Cap Growth ETF",
+    "issuer": "SPDR",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. mid-cap growth stocks",
+    "sourceUrl": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-400-mid-cap-growth-etf-mdyg",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "QQQ",
+    "name": "Invesco QQQ Trust",
+    "issuer": "Invesco",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "Large-cap growth-oriented Nasdaq-100 exposure",
+    "sourceUrl": "https://www.invesco.com/qqq-etf/en/home.html",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "SCHE",
+    "name": "Schwab Emerging Markets Equity ETF",
+    "issuer": "Schwab",
+    "assetClass": "Equity",
+    "region": "Emerging markets",
+    "focus": "Large- and mid-cap emerging-market stocks",
+    "sourceUrl": "https://www.schwabassetmanagement.com/products/sche",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "SCHF",
+    "name": "Schwab International Equity ETF",
+    "issuer": "Schwab",
+    "assetClass": "Equity",
+    "region": "Developed international",
+    "focus": "Developed-market stocks outside the U.S.",
+    "sourceUrl": "https://www.schwabassetmanagement.com/products/schf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "SCHY",
+    "name": "Schwab International Dividend Equity ETF",
+    "issuer": "Schwab",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "International dividend-paying stocks",
+    "sourceUrl": "https://www.schwabassetmanagement.com/products/schy",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "SGOV",
+    "name": "iShares 0-3 Month Treasury Bond ETF",
+    "issuer": "iShares",
+    "assetClass": "Fixed income",
+    "region": "United States",
+    "focus": "U.S. Treasury bills with 0-3 month maturities",
+    "sourceUrl": "https://www.ishares.com/us/products/314116/ishares-0-3-month-treasury-bond-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "TIP",
+    "name": "iShares TIPS Bond ETF",
+    "issuer": "iShares",
+    "assetClass": "Fixed income",
+    "region": "United States",
+    "focus": "U.S. Treasury Inflation-Protected Securities",
+    "sourceUrl": "https://www.ishares.com/us/products/239467/ishares-tips-bond-etf",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VEA",
+    "name": "Vanguard FTSE Developed Markets ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "Developed international",
+    "focus": "Developed markets outside the United States",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vea",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VEU",
+    "name": "Vanguard FTSE All-World ex-US ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "Large- and mid-cap stocks outside the United States",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/veu",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VGSH",
+    "name": "Vanguard Short-Term Treasury ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Fixed income",
+    "region": "United States",
+    "focus": "Short-term U.S. Treasury bonds",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vgsh",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VGT",
+    "name": "Vanguard Information Technology ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. information technology sector stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vgt",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VIG",
+    "name": "Vanguard Dividend Appreciation ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. dividend-growth stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vig",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VNQ",
+    "name": "Vanguard Real Estate ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Real estate",
+    "region": "United States",
+    "focus": "U.S. real estate investment trusts",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vnq",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VO",
+    "name": "Vanguard Morningstar Mid-Cap ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. mid-cap stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vo",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VOO",
+    "name": "Vanguard S&P 500 ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. large-cap stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/voo",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VSS",
+    "name": "Vanguard FTSE All-World ex-US Small-Cap ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "Small-cap stocks outside the United States",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vss",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VTI",
+    "name": "Vanguard Morningstar Total Stock Market ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "Total U.S. stock market",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vti",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VTV",
+    "name": "Vanguard Morningstar Value ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. large-cap value stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vtv",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VUG",
+    "name": "Vanguard Morningstar Growth ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "United States",
+    "focus": "U.S. large-cap growth stocks",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vug",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VWO",
+    "name": "Vanguard FTSE Emerging Markets ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "Emerging markets",
+    "focus": "Stocks in emerging markets",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vwo",
+    "lastVerified": "2026-11-30"
+  },
+  {
+    "ticker": "VXUS",
+    "name": "Vanguard Total International Stock ETF",
+    "issuer": "Vanguard",
+    "assetClass": "Equity",
+    "region": "International",
+    "focus": "Broad stock market exposure outside the United States",
+    "sourceUrl": "https://investor.vanguard.com/investment-products/etfs/profile/vxus",
+    "lastVerified": "2026-11-30"
+  }
+]

@@ -28,6 +28,100 @@ public sealed class HoldingsApiTests
     }
 
     [Fact]
+    public async Task SearchFundCatalog_FindsExactTickerAmongPartialMatches()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/fund-catalog?query=EFA");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var entries = await response.Content.ReadFromJsonAsync<
+            List<FundCatalogEntry>
+        >(JsonOptions);
+        var entry = Assert.Single(entries!, entry => entry.Ticker == "EFA");
+        Assert.Equal("EFA", entry.Ticker);
+        Assert.Equal("iShares", entry.Issuer);
+        Assert.Equal("Developed international", entry.Region);
+        Assert.StartsWith("https://", entry.SourceUrl);
+    }
+
+    [Fact]
+    public async Task SearchFundCatalog_FindsFundsByStyle()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync(
+            "/api/fund-catalog?query=large-cap%20value"
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var entries = await response.Content.ReadFromJsonAsync<
+            List<FundCatalogEntry>
+        >(JsonOptions);
+        var entry = Assert.Single(entries!);
+        Assert.Equal("VTV", entry.Ticker);
+        Assert.Equal("U.S. large-cap value stocks", entry.Focus);
+    }
+
+    [Fact]
+    public async Task SearchFundCatalog_FindsTreasuryFundByTicker()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/fund-catalog?query=SGOV");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var entries = await response.Content.ReadFromJsonAsync<
+            List<FundCatalogEntry>
+        >(JsonOptions);
+        var entry = Assert.Single(entries!);
+        Assert.Equal("iShares 0-3 Month Treasury Bond ETF", entry.Name);
+        Assert.Equal("Fixed income", entry.AssetClass);
+    }
+
+    [Fact]
+    public async Task SearchFundCatalog_FindsNewEntriesByTicker()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+        var expectedEntries = new[]
+        {
+            ("AVDV", "Avantis International Small Cap Value ETF"),
+            ("AVUV", "Avantis U.S. Small Cap Value ETF"),
+            ("EWJ", "iShares MSCI Japan ETF"),
+            ("IEFA", "iShares Core MSCI EAFE ETF"),
+            ("IEMG", "iShares Core MSCI Emerging Markets ETF"),
+            ("INDA", "iShares MSCI India ETF"),
+            ("IXUS", "iShares Core MSCI Total International Stock ETF"),
+            ("IWR", "iShares Russell Mid-Cap ETF"),
+            ("MDYG", "SPDR S&P 400 Mid Cap Growth ETF"),
+            ("SCHE", "Schwab Emerging Markets Equity ETF"),
+            ("SCHF", "Schwab International Equity ETF"),
+            ("SCHY", "Schwab International Dividend Equity ETF"),
+            ("VEU", "Vanguard FTSE All-World ex-US ETF"),
+            ("VSS", "Vanguard FTSE All-World ex-US Small-Cap ETF"),
+        };
+
+        foreach (var (ticker, name) in expectedEntries)
+        {
+            var response = await client.GetAsync(
+                $"/api/fund-catalog?query={ticker}"
+            );
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var entries = await response.Content.ReadFromJsonAsync<
+                List<FundCatalogEntry>
+            >(JsonOptions);
+            var entry = Assert.Single(entries!);
+            Assert.Equal(ticker, entry.Ticker);
+            Assert.Equal(name, entry.Name);
+        }
+    }
+
+    [Fact]
     public async Task CreateHolding_NormalizesTickerAndPersistsHolding()
     {
         using var factory = new HoldingsApiFactory();
@@ -46,6 +140,8 @@ public sealed class HoldingsApiTests
         Assert.NotNull(created);
         Assert.NotEqual(Guid.Empty, created.Id);
         Assert.Equal("VTI", created.Ticker);
+        Assert.NotNull(created.FundInfo);
+        Assert.Equal("Equity", created.FundInfo.AssetClass);
 
         var holdings = await client.GetFromJsonAsync<List<HoldingResponse>>(
             "/api/holdings",
@@ -59,6 +155,26 @@ public sealed class HoldingsApiTests
             JsonOptions
         );
         Assert.Equal(created, fetched);
+    }
+
+    [Fact]
+    public async Task CreateHolding_WithTickerOutsideCatalog_ReturnsWithoutFundInfo()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+        await factory.InitializeDatabaseAsync();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/holdings",
+            new { ticker = "XYZ", name = "Custom fund", value = 100m }
+        );
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<HoldingResponse>(
+            JsonOptions
+        );
+        Assert.NotNull(created);
+        Assert.Null(created.FundInfo);
     }
 
     [Fact]
