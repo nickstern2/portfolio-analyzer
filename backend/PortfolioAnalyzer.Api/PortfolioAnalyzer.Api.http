@@ -1,0 +1,20 @@
+@PortfolioAnalyzer.Api_HostAddress = http://localhost:5258
+
+GET {{PortfolioAnalyzer.Api_HostAddress}}/api/holdings
+Accept: application/json
+
+###
+
+POST {{PortfolioAnalyzer.Api_HostAddress}}/api/holdings
+Content-Type: application/json
+
+{
+  "ticker": "VTI",
+  "name": "Total Stock Market",
+  "value": 50000
+}
+
+###
+
+GET {{PortfolioAnalyzer.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
