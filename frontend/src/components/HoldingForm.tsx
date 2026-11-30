@@ -283,6 +283,7 @@ const HoldingForm = ({
                 }
                 customInput={TextField}
                 thousandSeparator
+                prefix="$"
                 valueIsNumericString
                 label="Value"
                 type="text"
