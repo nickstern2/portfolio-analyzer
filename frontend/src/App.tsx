@@ -128,8 +128,10 @@ function App() {
             <HoldingDialog
               open={holdingDialogOpen}
               holding={editingHolding}
+              existingHoldings={holdings}
               onAdd={addHolding}
               onUpdate={updateHolding}
+              onEditDuplicate={openEditDialog}
               onClose={closeHoldingDialog}
             />
           </>

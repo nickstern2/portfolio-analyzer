@@ -25,11 +25,7 @@ interface HoldingsTableProps {
 
 type HoldingRow = Holding & { weight: number };
 
-const HoldingsTable = ({
-  holdings,
-  onEdit,
-  onDelete,
-}: HoldingsTableProps) => {
+const HoldingsTable = ({ holdings, onEdit, onDelete }: HoldingsTableProps) => {
   const [holdingToDelete, setHoldingToDelete] = useState<Holding | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -68,15 +64,15 @@ const HoldingsTable = ({
         renderCell: ({ row }) =>
           row.fundInfo ? (
             <Stack spacing={0.25} sx={{ justifyContent: "center" }}>
-              <Typography variant="body2">
+              <Typography variant='body2'>
                 {row.fundInfo.assetClass} · {row.fundInfo.region}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant='caption' color='text.secondary'>
                 {row.fundInfo.focus}
               </Typography>
             </Stack>
           ) : (
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant='caption' color='text.secondary'>
               Not in sample catalog
             </Typography>
           ),
@@ -108,35 +104,32 @@ const HoldingsTable = ({
         width: 110,
         renderCell: ({ row }) => (
           <Stack
-            direction="row"
+            direction='row'
             spacing={0.5}
             sx={{
               width: "100%",
               height: "100%",
               alignItems: "center",
               justifyContent: "center",
-            }}
-          >
+            }}>
             <Tooltip title={`Edit ${row.ticker}`}>
               <IconButton
-                size="small"
+                size='small'
                 aria-label={`Edit ${row.ticker}`}
-                onClick={() => onEdit(row)}
-              >
-                <EditOutlined fontSize="small" />
+                onClick={() => onEdit(row)}>
+                <EditOutlined fontSize='small' />
               </IconButton>
             </Tooltip>
             <Tooltip title={`Delete ${row.ticker}`}>
               <IconButton
-                size="small"
-                color="error"
+                size='small'
+                color='error'
                 aria-label={`Delete ${row.ticker}`}
                 onClick={() => {
                   setDeleteError(null);
                   setHoldingToDelete(row);
-                }}
-              >
-                <DeleteOutlined fontSize="small" />
+                }}>
+                <DeleteOutlined fontSize='small' />
               </IconButton>
             </Tooltip>
           </Stack>
@@ -174,22 +167,23 @@ const HoldingsTable = ({
 
   return (
     <>
-      <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+      <Paper variant='outlined' sx={{ overflow: "hidden" }}>
         <DataGrid
-          autoHeight
           rows={rows}
           columns={columns}
-          density="comfortable"
+          density='comfortable'
           disableRowSelectionOnClick
-          pageSizeOptions={[5, 10, 25]}
+          hideFooter
+          pageSizeOptions={[{ value: -1, label: "All" }]}
           initialState={{
-            pagination: { paginationModel: { page: 0, pageSize: 5 } },
+            pagination: { paginationModel: { page: 0, pageSize: -1 } },
           }}
           localeText={{
             noRowsLabel: "No holdings yet. Add one using the form above.",
           }}
           sx={{
             border: 0,
+            height: { xs: 360, sm: 480 },
             "& .MuiDataGrid-columnHeaders": {
               bgcolor: "action.hover",
             },
@@ -207,14 +201,12 @@ const HoldingsTable = ({
             borderColor: "divider",
             px: 2,
             py: 1.5,
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
+          }}>
+          <Typography variant='body2' color='text.secondary'>
             Total portfolio value
           </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-            {formatCurrency(totalValue)} ·{" "}
-            {totalValue > 0 ? "100.0%" : "0.0%"}
+          <Typography variant='body2' sx={{ fontWeight: 700 }}>
+            {formatCurrency(totalValue)} · {totalValue > 0 ? "100.0%" : "0.0%"}
           </Typography>
         </Stack>
       </Paper>
@@ -222,19 +214,18 @@ const HoldingsTable = ({
       <Dialog
         open={holdingToDelete !== null}
         onClose={closeDeleteDialog}
-        aria-labelledby="delete-holding-title"
-        aria-describedby="delete-holding-description"
-      >
-        <DialogTitle id="delete-holding-title">
+        aria-labelledby='delete-holding-title'
+        aria-describedby='delete-holding-description'>
+        <DialogTitle id='delete-holding-title'>
           Delete {holdingToDelete?.ticker}?
         </DialogTitle>
         <DialogContent>
-          <DialogContentText id="delete-holding-description">
+          <DialogContentText id='delete-holding-description'>
             This will remove {holdingToDelete?.name} from your portfolio. This
             action cannot be undone.
           </DialogContentText>
           {deleteError && (
-            <DialogContentText color="error" sx={{ mt: 2 }} role="alert">
+            <DialogContentText color='error' sx={{ mt: 2 }} role='alert'>
               {deleteError}
             </DialogContentText>
           )}
@@ -242,17 +233,15 @@ const HoldingsTable = ({
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button
             onClick={closeDeleteDialog}
-            color="inherit"
-            disabled={isDeleting}
-          >
+            color='inherit'
+            disabled={isDeleting}>
             Cancel
           </Button>
           <Button
             onClick={confirmDelete}
-            color="error"
-            variant="contained"
-            disabled={isDeleting}
-          >
+            color='error'
+            variant='contained'
+            disabled={isDeleting}>
             Delete holding
           </Button>
         </DialogActions>

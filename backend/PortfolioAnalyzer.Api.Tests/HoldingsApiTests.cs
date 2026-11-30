@@ -158,6 +158,32 @@ public sealed class HoldingsApiTests
     }
 
     [Fact]
+    public async Task CreateHolding_WithDuplicateTicker_ReturnsConflict()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+        await factory.InitializeDatabaseAsync();
+        var existing = await CreateHoldingAsync(client);
+
+        var response = await client.PostAsJsonAsync(
+            "/api/holdings",
+            new { ticker = " vti ", name = "Duplicate", value = 50m }
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(
+            "Edit the existing holding instead",
+            await response.Content.ReadAsStringAsync()
+        );
+        var holdings = await client.GetFromJsonAsync<List<HoldingResponse>>(
+            "/api/holdings",
+            JsonOptions
+        );
+        var saved = Assert.Single(holdings!);
+        Assert.Equal(existing.Id, saved.Id);
+    }
+
+    [Fact]
     public async Task CreateHolding_WithTickerOutsideCatalog_ReturnsWithoutFundInfo()
     {
         using var factory = new HoldingsApiFactory();
@@ -211,6 +237,44 @@ public sealed class HoldingsApiTests
     }
 
     [Fact]
+    public async Task UpdateHolding_WithDuplicateTicker_ReturnsConflictButAllowsKeepingOwnTicker()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+        await factory.InitializeDatabaseAsync();
+        var existing = await CreateHoldingAsync(client);
+        var secondResponse = await client.PostAsJsonAsync(
+            "/api/holdings",
+            new { ticker = "BND", name = "Bond Market", value = 50m }
+        );
+        var secondHolding = await secondResponse.Content.ReadFromJsonAsync<HoldingResponse>(
+            JsonOptions
+        );
+        Assert.NotNull(secondHolding);
+
+        var unchangedTickerResponse = await client.PutAsJsonAsync(
+            $"/api/holdings/{existing.Id}",
+            new { ticker = " vti ", name = "Updated Total Stock Market", value = 120m }
+        );
+        Assert.Equal(HttpStatusCode.OK, unchangedTickerResponse.StatusCode);
+
+        var duplicateResponse = await client.PutAsJsonAsync(
+            $"/api/holdings/{secondHolding.Id}",
+            new { ticker = " VTI ", name = "Duplicate", value = 50m }
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+        var holdings = await client.GetFromJsonAsync<List<HoldingResponse>>(
+            "/api/holdings",
+            JsonOptions
+        );
+        Assert.Equal(
+            new[] { "BND", "VTI" },
+            holdings!.Select(holding => holding.Ticker).Order()
+        );
+    }
+
+    [Fact]
     public async Task CreateHolding_WithNegativeValue_ReturnsBadRequest()
     {
         using var factory = new HoldingsApiFactory();
@@ -261,6 +325,30 @@ public sealed class HoldingsApiTests
         );
         Assert.NotNull(saved);
         Assert.Equal(2, saved.Count);
+    }
+
+    [Fact]
+    public async Task ImportHoldings_WithDuplicateTickers_ReturnsConflictWithoutImporting()
+    {
+        using var factory = new HoldingsApiFactory();
+        using var client = factory.CreateClient();
+        await factory.InitializeDatabaseAsync();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/holdings/import",
+            new[]
+            {
+                new { ticker = "VTI", name = "Total Stock Market", value = 100m },
+                new { ticker = " vti ", name = "Duplicate", value = 50m },
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var holdings = await client.GetFromJsonAsync<List<HoldingResponse>>(
+            "/api/holdings",
+            JsonOptions
+        );
+        Assert.Empty(holdings!);
     }
 
     [Fact]
